@@ -62,8 +62,8 @@ func TestShortenBadRequest(t *testing.T) {
 		code string
 	}{
 		{"malformed JSON", `{"original_url":`, "invalid_json"},
-		{"missing URL", `{}`, "invalid_json"},
-		{"blank URL", `{"original_url":"   "}`, "invalid_json"},
+		{"missing URL", `{}`, "invalid_url"},
+		{"blank URL", `{"original_url":"   "}`, "invalid_url"},
 		{"overlong URL", `{"original_url":"https://example.com/` + strings.Repeat("x", 2048) + `"}`, "invalid_url"},
 		{"unparseable URL", `{"original_url":"https://example.com/%zz"}`, "invalid_url"},
 		{"unsupported scheme", `{"original_url":"ftp://example.com"}`, "invalid_url"},
