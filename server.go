@@ -8,7 +8,7 @@ import (
 )
 
 type Server struct {
-	store *Store
+	store LinkStore
 }
 
 func (s *Server) shortenURL(c *gin.Context) {
@@ -38,7 +38,14 @@ func (s *Server) shortenURL(c *gin.Context) {
 			return
 		}
 
-		if !s.store.Create(code, trimmed) {
+		createdOK, err :=  s.store.Create(c.Request.Context(), code, trimmed)
+
+		if err != nil {
+			respondError(c, 500, "internal_error", "could not save link")
+			return
+		}
+
+		if !createdOK {
 			continue
 		}
 
@@ -57,7 +64,13 @@ func (s *Server) shortenURL(c *gin.Context) {
 func (s *Server) redirect(c *gin.Context) {
 	code := c.Param("code")
 
-	url, ok := s.store.Resolve(code)
+	url, ok, err := s.store.Resolve(c.Request.Context(), code)
+
+	if err != nil {
+		respondError(c, 500, "internal_error", "could not look up link")
+		return
+	}
+
 	if !ok {
 		respondError(c, 404, "not_found", "short_url not found")
 		return
